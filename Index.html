@@ -1,0 +1,297 @@
+<!--
+  General Self-Efficacy Scale (GSE) questionnaire for dancers.
+  Schwarzer, R. & Jerusalem, M. (1995). Free for research/educational use with attribution.
+
+  TO PERSONALIZE: change the two values in the CONFIG block just below
+  (your name and a contact). That's the only editing you need to do.
+  Then send this file to a dancer, or open it yourself and read the score off the screen.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidence & Self-Belief in Dancers</title>
+
+<style>
+  :root{
+    --bg:#f3edf0;
+    --paper:#fbf8fa;
+    --ink:#2a1f2e;
+    --muted:#7d6f80;
+    --line:#e4d7df;
+    --accent:#a8324e;      /* deep stage red */
+    --accent-soft:#f4dbe2;
+    --gold:#b08534;
+    --radius:16px;
+    --maxw:560px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #f7e9ee 0%, var(--bg) 55%) fixed;
+    color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:24px 16px 64px;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto}
+
+  .display{
+    font-family:"Fraunces","Georgia",serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    line-height:1.08;
+  }
+
+  .eyebrow{
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;margin:0 0 10px;
+  }
+  h1.display{font-size:30px;margin:0 0 14px}
+  .lede{color:var(--muted);font-size:15px;margin:0 0 20px}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:0 1px 0 rgba(42,31,46,.02), 0 10px 30px -24px rgba(42,31,46,.45);
+  }
+
+  /* consent list */
+  .facts{list-style:none;margin:0 0 18px;padding:0}
+  .facts li{
+    position:relative;padding:8px 0 8px 26px;border-bottom:1px solid var(--line);
+    font-size:14.5px;color:var(--ink);
+  }
+  .facts li:last-child{border-bottom:0}
+  .facts li::before{
+    content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;
+    border-radius:50%;background:var(--accent);
+  }
+  .note{font-size:13px;color:var(--muted);margin:4px 0 0}
+
+  .btn{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;
+    background:var(--accent);color:#fff;border-radius:999px;
+    padding:14px 22px;width:100%;font-size:16px;transition:transform .08s ease,filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* progress */
+  .progress{
+    display:flex;align-items:center;gap:12px;margin:0 0 18px;
+    font-size:13px;color:var(--muted);
+  }
+  .track{flex:1;height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .25s ease}
+
+  /* questionnaire item */
+  .item{padding:18px 0;border-bottom:1px solid var(--line)}
+  .item:first-child{padding-top:4px}
+  .item:last-child{border-bottom:0}
+  .q{font-size:15.5px;margin:0 0 14px;display:flex;gap:10px}
+  .q .n{font-family:"Fraunces",serif;color:var(--accent);font-weight:600;min-width:20px}
+
+  /* the "barre" — segmented response control */
+  .barre{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .barre::before{
+    content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;
+    background:var(--line);transform:translateY(-50%);z-index:0;
+  }
+  .opt{position:relative;z-index:1}
+  .opt input{position:absolute;opacity:0;width:0;height:0}
+  .opt label{
+    display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+    text-align:center;
+  }
+  .dot{
+    width:22px;height:22px;border-radius:50%;background:var(--paper);
+    border:2px solid var(--line);transition:all .12s ease;
+  }
+  .opt label .txt{font-size:11px;color:var(--muted);line-height:1.2}
+  .opt input:checked + label .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .opt input:checked + label .txt{color:var(--ink);font-weight:600}
+  .opt input:focus-visible + label .dot{outline:3px solid var(--gold);outline-offset:2px}
+
+  .legend{font-size:12px;color:var(--muted);margin:0 0 6px}
+
+  .hidden{display:none}
+
+  /* results */
+  .score{font-family:"Fraunces",serif;font-size:54px;line-height:1;margin:6px 0 2px;color:var(--accent)}
+  .score small{font-size:18px;color:var(--muted);font-family:"Inter",sans-serif}
+  .resultcode{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;
+    word-break:break-word;margin:14px 0;color:var(--ink);
+  }
+  .row{display:flex;gap:10px;margin-top:10px}
+  .row .btn{width:auto;flex:1}
+  .toast{font-size:13px;color:var(--gold);font-weight:600;height:18px;margin-top:8px;text-align:center}
+
+  .credit{font-size:12px;color:var(--muted);text-align:center;margin:22px 0 0}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important}
+  }
+</style>
+
+<div class="wrap">
+
+  <!-- ===================== SCREEN 1: CONSENT ===================== -->
+  <section id="consent" class="card">
+    <p class="eyebrow">Student research</p>
+    <h1 class="display">Confidence &amp; self-belief in dancers</h1>
+    <p class="lede">A short, anonymous questionnaire — 10 statements, about 2–3 minutes.</p>
+
+    <ul class="facts">
+      <li>Taking part is completely your choice.</li>
+      <li>It's anonymous — no name is collected.</li>
+      <li>You can skip a question or stop at any time.</li>
+      <li>You can ask me to remove your responses within one week.</li>
+    </ul>
+    <p class="note">If you're under 18, please check with a parent or guardian before taking part.</p>
+
+    <div style="margin-top:18px">
+      <button class="btn" onclick="start()">I agree — let's begin</button>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 2: QUESTIONS ===================== -->
+  <section id="survey" class="card hidden">
+    <div class="progress">
+      <span id="count">0 / 10</span>
+      <span class="track"><span class="fill" id="fill"></span></span>
+    </div>
+    <p class="legend">Each row: tap how true the statement is for you — left = <em>not at all true</em>, right = <em>exactly true</em>.</p>
+    <div id="items"></div>
+    <button class="btn" id="submit" disabled onclick="finish()">See my result</button>
+  </section>
+
+  <!-- ===================== SCREEN 3: RESULT ===================== -->
+  <section id="result" class="card hidden">
+    <p class="eyebrow">Done — thank you</p>
+    <p class="score"><span id="scoreNum">0</span><small> / 40</small></p>
+    <p class="note" id="scoreWord"></p>
+
+    <p style="font-size:14.5px;margin:16px 0 0">
+      This measured <strong>self-efficacy</strong> — your belief in your own ability to handle
+      challenges — which research links to lower performance anxiety in performers.
+    </p>
+
+    <p style="font-size:14px;margin:18px 0 4px;font-weight:600">Send your result back:</p>
+    <div class="resultcode" id="code"></div>
+    <div class="row">
+      <button class="btn" onclick="copyCode()">Copy result</button>
+      <button class="btn ghost" id="emailBtn" onclick="emailCode()">Email it</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <p class="credit">Scale: Schwarzer &amp; Jerusalem (1995)</p>
+</div>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script>
+  /* ===================== CONFIG — edit these two ===================== */
+  const RESEARCHER_NAME  = "Vetri";
+  const RESEARCHER_EMAIL = "your-email@example.com";   // change so "Email it" works
+  /* ================================================================== */
+
+  const STATEMENTS = [
+    "I can always manage to solve difficult problems if I try hard enough.",
+    "If someone opposes me, I can find the means and ways to get what I want.",
+    "It is easy for me to stick to my aims and accomplish my goals.",
+    "I am confident that I could deal efficiently with unexpected events.",
+    "Thanks to my resourcefulness, I know how to handle unforeseen situations.",
+    "I can solve most problems if I invest the necessary effort.",
+    "I can remain calm when facing difficulties because I can rely on my coping abilities.",
+    "When I am confronted with a problem, I can usually find several solutions.",
+    "If I am in trouble, I can usually think of a solution.",
+    "I can usually handle whatever comes my way."
+  ];
+  const ANCHORS = ["Not at all", "Hardly", "Moderately", "Exactly"];
+
+  const answers = new Array(STATEMENTS.length).fill(null);
+
+  // Build the items
+  const itemsEl = document.getElementById("items");
+  STATEMENTS.forEach((s, i) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    const opts = [1,2,3,4].map(v => `
+      <span class="opt">
+        <input type="radio" id="q${i}_${v}" name="q${i}" value="${v}"
+               onchange="pick(${i}, ${v})">
+        <label for="q${i}_${v}"><span class="dot"></span><span class="txt">${ANCHORS[v-1]}</span></label>
+      </span>`).join("");
+    item.innerHTML = `<p class="q"><span class="n">${i+1}</span><span>${s}</span></p>
+                      <div class="barre">${opts}</div>`;
+    itemsEl.appendChild(item);
+  });
+
+  function start(){
+    document.getElementById("consent").classList.add("hidden");
+    document.getElementById("survey").classList.remove("hidden");
+    window.scrollTo({top:0});
+  }
+
+  function pick(i, v){
+    answers[i] = v;
+    const done = answers.filter(a => a !== null).length;
+    document.getElementById("count").textContent = done + " / " + STATEMENTS.length;
+    document.getElementById("fill").style.width = (done / STATEMENTS.length * 100) + "%";
+    document.getElementById("submit").disabled = done < STATEMENTS.length;
+  }
+
+  function finish(){
+    const total = answers.reduce((a,b) => a + (b||0), 0);
+    document.getElementById("scoreNum").textContent = total;
+
+    let word;
+    if (total >= 33) word = "That's a high sense of self-efficacy.";
+    else if (total >= 25) word = "That's a fairly strong sense of self-efficacy.";
+    else if (total >= 17) word = "That's a moderate sense of self-efficacy.";
+    else word = "That's a lower sense of self-efficacy on this scale.";
+    document.getElementById("scoreWord").textContent = word;
+
+    const code = `GSE | answers: ${answers.join(",")} | total: ${total}/40`;
+    document.getElementById("code").textContent = code;
+
+    if (!RESEARCHER_EMAIL || RESEARCHER_EMAIL.includes("example.com")){
+      document.getElementById("emailBtn").style.display = "none";
+    }
+
+    document.getElementById("survey").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+    window.scrollTo({top:0});
+  }
+
+  function copyCode(){
+    const text = document.getElementById("code").textContent;
+    navigator.clipboard.writeText(text).then(
+      () => flash("Copied — paste it back to me!"),
+      () => flash("Couldn't copy — just screenshot it.")
+    );
+  }
+
+  function emailCode(){
+    const code = document.getElementById("code").textContent;
+    const subject = encodeURIComponent("GSE response — " + RESEARCHER_NAME + " research");
+    const body = encodeURIComponent("Here are my answers:\n\n" + code);
+    window.location.href = `mailto:${RESEARCHER_EMAIL}?subject=${subject}&body=${body}`;
+  }
+
+  function flash(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    setTimeout(() => { t.textContent = ""; }, 2500);
+  }
+</script>
